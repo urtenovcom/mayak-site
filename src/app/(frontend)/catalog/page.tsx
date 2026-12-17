@@ -1,3 +1,4 @@
+import { withSocialImage } from "@/lib/social-image";
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { JsonLd } from "@/components/JsonLd";
@@ -8,7 +9,7 @@ import { OG_BASE, SITE, SITE_URL } from "@/lib/site";
 // Название компании в <title> добавляет шаблон корневого layout
 // (`%s — ООО «Маяк»`), поэтому здесь его писать не нужно — иначе оно
 // удвоится. В openGraph шаблон не действует, но бренд там даёт `siteName`.
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Каталог модульных зданий и конструкций",
   description:
     "Каталог решений ООО «Маяк»: бытовки, блок-контейнеры, модульные здания, санитарные модули, хозблоки и металлоконструкции. Фильтр по назначению, типу и эксплуатации. Индивидуальное изготовление под задачу.",
@@ -62,4 +63,8 @@ export default async function CatalogPage() {
       <CatalogView products={products} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSocialImage("/catalog", metadata);
 }

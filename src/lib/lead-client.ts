@@ -28,6 +28,30 @@ export const LEAD_ERROR_TEXT: Record<LeadError, string> = {
   ),
 };
 
+const LEAD_EVENTS: ReadonlyMap<string, string> = new Map([
+  ["Заявка «Заказать звонок» (модалка)", "mayak_lead_callback"],
+  ["Заявка «Получить расчёт» (модалка КП)", "mayak_lead_quote"],
+  ["Заявка из Конструктора (бытовка)", "mayak_lead_configurator"],
+  ["Заявка «Подобрать решение» (модалка)", "mayak_lead_solution"],
+]);
+
+function trackAcceptedLead(source: string) {
+  const analytics = window as Window & {
+    ym?: (id: number, method: "reachGoal", goal: string) => void;
+    gtag?: (command: "event", event: string, params: { lead_type: string }) => void;
+  };
+  const id = Number(document.getElementById("yandex-metrika")?.dataset.counterId);
+  const event = LEAD_EVENTS.get(source) ?? "mayak_lead_other";
+  try {
+    if (Number.isSafeInteger(id) && id > 0) {
+      analytics.ym?.(id, "reachGoal", event);
+    }
+    analytics.gtag?.("event", "generate_lead", { lead_type: event });
+  } catch {
+    // Аналитика не влияет на результат отправки формы.
+  }
+}
+
 /** Отправляет заявку. Возвращает null при успехе или код ошибки. */
 export async function sendLead(payload: LeadPayload): Promise<LeadError | null> {
   try {
@@ -41,7 +65,10 @@ export async function sendLead(payload: LeadPayload): Promise<LeadError | null> 
       }),
     });
 
-    if (response.ok) return null;
+    if (response.ok) {
+      if (!payload.company) trackAcceptedLead(payload.source);
+      return null;
+    }
     return response.status === 429 ? "rate_limited" : "failed";
   } catch {
     // Сеть недоступна / запрос заблокирован.

@@ -1,3 +1,4 @@
+import { withSocialImage } from "@/lib/social-image";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -6,7 +7,7 @@ import { OG_BASE } from "@/lib/site";
 
 // `alternates` и `openGraph` сливаются поверхностно: без своих значений
 // страница унаследовала бы canonical и og:title главной.
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // Суффикс «— ООО «Маяк»» подставляет title.template корневого layout.
   title: "Конструктор модульного здания",
   description:
@@ -41,4 +42,8 @@ export default function ConstructorPage() {
 
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSocialImage("/constructor", metadata);
 }

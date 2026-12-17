@@ -1,0 +1,22 @@
+[Unit]
+Description=Mayak publication and SEO bridge for Lola
+After=network.target mayak-api.service
+Requires=mayak-api.service
+
+[Service]
+Type=simple
+User=mayak-api
+Group=mayak-api
+EnvironmentFile=/etc/mayak-api.env
+EnvironmentFile=/etc/mayak-lola-studio.env
+ExecStart=/opt/mayak-node/bin/node /opt/mayak-lola-studio/mayak-studio.mjs
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/mayak/studio-seo
+
+[Install]
+WantedBy=multi-user.target

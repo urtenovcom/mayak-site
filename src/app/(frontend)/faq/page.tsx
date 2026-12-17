@@ -1,3 +1,4 @@
+import { withSocialImage } from "@/lib/social-image";
 import type { Metadata } from "next";
 import { Container, SectionLabel } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,7 +12,7 @@ import { OG_BASE, SITE_URL } from "@/lib/site";
 
 // `alternates` и `openGraph` сливаются поверхностно: без своих значений
 // страница унаследовала бы canonical и og:title главной.
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // Суффикс «— ООО «Маяк»» подставляет title.template корневого layout.
   title: "Вопросы и ответы",
   description:
@@ -70,4 +71,8 @@ export default async function FaqPage() {
       </section>
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSocialImage("/faq", metadata);
 }

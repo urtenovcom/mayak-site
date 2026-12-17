@@ -1,3 +1,5 @@
+import type { ResolvingMetadata } from "next";
+import { withSocialImage } from "@/lib/social-image";
 import { Hero } from "@/components/sections/Hero";
 import { Solutions } from "@/components/sections/Solutions";
 import { Process } from "@/components/sections/Process";
@@ -64,4 +66,9 @@ export default async function HomePage() {
       <BigCTA />
     </>
   );
+}
+
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata) {
+  const { openGraph } = await parent;
+  return withSocialImage("/", { openGraph });
 }
